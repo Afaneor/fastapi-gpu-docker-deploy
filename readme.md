@@ -1,127 +1,260 @@
-# FastAPI Docker Boilerplate
+# 🚀 FastAPI ML Project with GPU Support
 
-This project is based on [FastAPI Docker Boilerplate](https://github.com/Afaneor/fastapi-docker-boilerplate).
+**Production-ready FastAPI ML API with GPU acceleration for OCR, Translation, and Sentiment Analysis**
 
-## Table of Contents
+This project demonstrates how to deploy machine learning models in production using FastAPI with full GPU support, Docker containerization, and PostgreSQL database integration.
 
-- [Setup](#setup)
-- [Running the Application](#running-the-application)
-- [Configuration](#configuration)
-- [Database Migrations](#database-migrations)
-- [Translations](#translations)
-- [CI/CD](#cicd)
+## 🎯 Key Features
 
-## Setup
+- **🔥 GPU Acceleration**: Full NVIDIA CUDA support for ML inference
+- **📝 OCR Service**: Text recognition from images using TrOCR
+- **🌍 Translation API**: Bidirectional EN ↔ RU translation 
+- **😊 Sentiment Analysis**: Russian text sentiment classification
+- **🐳 Docker Ready**: Production and development containers
+- **📊 Database Integration**: PostgreSQL with Tortoise ORM
+- **⚡ High Performance**: Optimized for production workloads
+- **📚 Auto Documentation**: Swagger UI and ReDoc included
 
-1. Clone the repository
-2. Create a `.env` file based on `.env.example`:
-   ```
-   cp .env.example .env
-   ```
-3. Configure the environment variables in the `.env` file
+## 🛠 Tech Stack
 
-## Running the Application
+- **Backend**: FastAPI + Uvicorn
+- **ML Framework**: Transformers + PyTorch
+- **Database**: PostgreSQL + Tortoise ORM
+- **Cache**: Redis
+- **Containerization**: Docker + Docker Compose
+- **GPU**: NVIDIA CUDA support
 
-### Locally
+## 🚀 Quick Start
 
-```shell
-python3 app/main.py
+### Prerequisites
+
+- Docker and Docker Compose
+- NVIDIA GPU with CUDA support (for GPU acceleration)
+- NVIDIA Container Runtime
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/yourusername/fastapi-ml-gpu
+cd fastapi-ml-gpu
 ```
 
-### Using Docker
+### 2. Environment Setup
 
-```shell
+Create `.env` file:
+
+```env
+# Database
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your_secure_password
+POSTGRES_DB=ml_api
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+
+# Redis
+REDIS_HOST=redis
+REDIS_PORT=6379
+
+# Application
+ENV=production
+APP_HOST=0.0.0.0
+APP_PORT=8000
+```
+
+### 3. Deploy with GPU Support
+
+```bash
+# Production deployment with GPU
 docker-compose up -d
-```
 
-### using docker for development
-
-```shell
+# Development mode
 docker-compose -f docker-compose.local.yml up -d
 ```
 
-## Configuration
+### 4. Verify GPU Access
 
-Project settings are divided into components and environments (development/production). They are located in the `app/config/components/` directory.
+```bash
+# Check GPU utilization
+docker exec -it <container_name> nvidia-smi
 
-The main logic for combining settings is in the `__init__.py` file.
+# Test API health
+curl http://localhost:8000/api/v1/ml/health
+```
 
-To switch between environments, change the `ENVIRONMENT` variable in the `.env` file.
+## 📖 API Documentation
 
-## Database Migrations
+Once deployed, access interactive documentation:
 
-The project uses [Tortoise ORM](https://github.com/tortoise/tortoise-orm) and [Aerich](https://github.com/tortoise/aerich) for managing migrations.
+- **Swagger UI**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
 
-### Initializing Migrations
+## 🔧 API Endpoints
 
-```shell
+### OCR - Text Recognition
+
+```bash
+# Extract text from image
+curl -X POST "http://localhost:8000/api/v1/ml/ocr" \
+  -H "Content-Type: multipart/form-data" \
+  -F "file=@image.jpg"
+```
+
+**Response:**
+```json
+{
+  "text": "Recognized text from image",
+  "processing_time_ms": 245.3,
+  "device": "cuda"
+}
+```
+
+### Translation Service
+
+```bash
+# Translate English to Russian
+curl -X POST "http://localhost:8000/api/v1/ml/translate" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Hello world",
+    "source_lang": "en",
+    "target_lang": "ru"
+  }'
+```
+
+**Response:**
+```json
+{
+  "original_text": "Hello world",
+  "translated_text": "Привет мир",
+  "source_lang": "en",
+  "target_lang": "ru",
+  "processing_time_ms": 156.7
+}
+```
+
+### Sentiment Analysis
+
+```bash
+# Analyze text sentiment
+curl -X POST "http://localhost:8000/api/v1/ml/sentiment" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Этот продукт просто великолепен!"
+  }'
+```
+
+**Response:**
+```json
+{
+  "text": "Этот продукт просто великолепен!",
+  "sentiment": "POSITIVE",
+  "score": 0.9834,
+  "processing_time_ms": 89.2
+}
+```
+
+### Combined OCR + Translation
+
+```bash
+# Extract text and translate in one request
+curl -X POST "http://localhost:8000/api/v1/ml/ocr-translate" \
+  -H "Content-Type: multipart/form-data" \
+  -F "file=@english_image.jpg" \
+  -F "target_lang=ru"
+```
+
+## 🏗 Project Structure
+
+```
+├── app/
+│   ├── api/                    # API routes
+│   ├── config/                 # Configuration
+│   ├── db/                     # Database models
+│   ├── server/                 # FastAPI application
+│   └── services/
+│       └── ml_service.py       # ML models service
+├── docker/
+│   └── Dockerfile             # Multi-stage Docker build
+├── docker-compose.yml         # Production deployment
+├── docker-compose.local.yml   # Development setup
+└── pyproject.toml            # Dependencies
+```
+
+## 🎛 Configuration
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `ENV` | Environment mode | `development` |
+| `APP_HOST` | Application host | `0.0.0.0` |
+| `APP_PORT` | Application port | `8000` |
+| `POSTGRES_HOST` | Database host | `localhost` |
+| `POSTGRES_DB` | Database name | `postgres` |
+| `REDIS_HOST` | Redis host | `localhost` |
+
+### GPU Configuration
+
+The project automatically detects and uses NVIDIA GPUs when available. GPU memory usage is optimized for production workloads.
+
+```python
+# Automatic GPU detection
+device = "cuda" if torch.cuda.is_available() else "cpu"
+```
+
+## 🧪 Development
+
+### Local Development Setup
+
+```bash
+# Install dependencies
+poetry install
+
+# Run development server
+poetry run python app/main.py
+
+# Run with auto-reload
+uvicorn app.server.server:app --reload --host 0.0.0.0 --port 8000
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+poetry run pytest
+
+# Run with coverage
+poetry run pytest --cov=app
+```
+
+### Database Migrations
+
+```bash
+# Initialize migrations
 aerich init-db
-```
 
-This will create a migrations folder in the db module. All models in `__init__.py` (db module) will be reflected in the migration.
-
-### Creating a New Migration
-
-```shell
+# Create migration
 aerich migrate
-```
 
-### Applying Migrations
-
-```shell
+# Apply migrations
 aerich upgrade
 ```
 
-## Translations
+## 🐳 Docker Deployment
 
-The project supports internationalization using FastAPI-Babel and Pybabel. Translation files are managed using Make commands for easy maintenance.
+### Production Deployment
 
-### Translation Management Commands
-
-1. **Extract Translatable Strings**
-   ```shell
-   make translations-extract
-   ```
-   This will scan your project and create/update the message template (POT) file.
-
-2. **Initialize a New Language**
-   ```shell
-   make translations-init LANG=xx
-   ```
-   Replace `xx` with the language code (e.g., `ru` for Russian, `de` for German).
-
-3. **Compile Translation Messages**
-   ```shell
-   make translations-compile
-   ```
-   Compiles the translation files for use in the application.
-
-4. **Update Existing Translations**
-   ```shell
-   make translations-update
-   ```
-   Updates existing translation files with new strings found in the code.
-
-5. **Complete Translation Workflow**
-   ```shell
-   make translations-all LANG=xx
-   ```
-   Runs the complete workflow for a new language: extract strings, initialize language, and compile messages.
-
-### Translation File Structure
-- `/app/locales/`: Directory containing all translation files
-- `/app/locales/messages.pot`: Template file containing all translatable strings
-- `/app/locales/<lang>/LC_MESSAGES/`: Language-specific translation files
-
-### Using Translations in Code
-The project uses FastAPI-Babel for handling translations. You can use the translation system in your code like this:
-
-```python
-from fastapi_babel import _
-# In your route or model:
-message = _("Your message to translate")
+```yaml
+# docker-compose.yml
+services:
+  server:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              capabilities: [gpu, compute, utility]
 ```
 
-## CI/CD
 
-The project includes a basic CI/CD configuration using GitLab CI. The `.gitlab-ci.yml` file contains stage for building image of the application.
+**⭐ Star this repository if it helped you deploy ML models with FastAPI and GPU support!**
