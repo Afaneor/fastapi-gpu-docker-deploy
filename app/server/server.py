@@ -85,6 +85,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
             async with lifespan_test(_app) as _:
                 _init_router(_app)
                 _init_pagination(_app)
+                _init_ml_service(_app)
                 yield
         else:
             async with RegisterTortoise(
