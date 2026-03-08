@@ -23,7 +23,7 @@ transformers = "^4.56.1"
 torch = "^2.8.0"
 torchvision = "^0.23.0"
 sentencepiece = "^0.2.1"
-protobuf = "^6.32.0"
+protobuf = "^6.33.5"
 
 [tool.poetry.group.dev.dependencies]
 ruff = "^0.5.4"
